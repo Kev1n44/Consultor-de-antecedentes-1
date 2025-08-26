@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Documentos por Cédula</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #6e8efb;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .success {
+            background-color: #e6f7ee;
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+        
+        .error {
+            background-color: #fee;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6e8efb;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Consulta de Documentos</h1>
+        <p class="description">Ingresa el número de cédula para descargar el documento correspondiente.</p>
+        
+        <div class="input-group">
+            <input type="number" id="cedula" placeholder="Número de cédula" onkeypress="return event.key !== 'Enter'">
+        </div>
+        
+        <button id="consultarBtn">Consultar y Descargar</button>
+        
+        <div class="loader" id="loader"></div>
+        
+        <div class="result" id="resultMessage"></div>
+        
+        <footer>
+            <p>Aplicación segura - Tus datos están protegidos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cedulaInput = document.getElementById('cedula');
+            const consultarBtn = document.getElementById('consultarBtn');
+            const loader = document.getElementById('loader');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            consultarBtn.addEventListener('click', function() {
+                const cedula = cedulaInput.value.trim();
+                
+                // Validar que se haya ingresado un número de cédula
+                if (!cedula) {
+                    showResult('Por favor, ingresa un número de cédula', 'error');
+                    return;
+                }
+                
+                // Validar que sea un número válido
+                if (isNaN(cedula) || cedula.length < 6) {
+                    showResult('Por favor, ingresa un número de cédula válido', 'error');
+                    return;
+                }
+                
+                // Mostrar loader
+                loader.style.display = 'block';
+                resultMessage.style.display = 'none';
+                
+                // Construir la URL de la API con la cédula ingresada
+                const apiUrl = `https://fr-888-apis.onrender.com/contraloria/consultar?tipo=CC&documento=${cedula}`;
+                
+                // Crear un enlace temporal para la descarga
+                setTimeout(() => {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = apiUrl;
+                    downloadLink.target = '_blank';  // Abrir en nueva pestaña
+                    downloadLink.click();
+                    
+                    // Ocultar loader y mostrar mensaje de éxito
+                    loader.style.display = 'none';
+                    showResult(`Documento para la cédula ${cedula} descargado correctamente.`, 'success');
+                    
+                    // Limpiar el campo de entrada
+                    cedulaInput.value = '';
+                }, 1500);
+            });
+            
+            function showResult(message, type) {
+                resultMessage.textContent = message;
+                resultMessage.className = 'result ' + type;
+                resultMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
